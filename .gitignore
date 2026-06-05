@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+.venv311/
+
+# Local editor files
+.vscode/
+.idea/
+
+# Environment and local runtime state
+.env
+.env.*
+*.log
+
+# Large local recommendation artifacts
+artifacts/*
+!artifacts/README.md
+
+# Large local poster image library
+posters/*
+!posters/README.md
+
+# Generated or local data exports
+*.csv
+*.xlsx
+*.parquet
+*.db
+*.sqlite
+outputs/
+cache/

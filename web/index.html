@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http:/...00'%3E%3Ctext y='.9em' font-size='90'%3E🎬%3C/text%3E%3C/svg%3E">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI-Powered Personalized Video Recommendation System</title>
+  <style>
+    :root{
+      --bg1:#020617; --bg2:#020617;
+      --card:#020617; --muted:#9ca3af; --txt:#e5e7eb; --brand:#38bdf8;
+      --cf:#f97316; --cb:#22c55e; --border: rgba(148,163,184,.45);
+      --chip:#020617; --shadow: 0 18px 45px rgba(15,23,42,.9);
+      --drawer:#020617ee;
+    }
+    html[data-theme="light"]{
+      --bg1:#f3f4f6; --bg2:#e5e7eb;
+      --card:#ffffff; --muted:#4b5563; --txt:#111827; --brand:#2563eb;
+      --cf:#ea580c; --cb:#16a34a; --border: rgba(148,163,184,.4);
+      --chip:#f9fafb; --shadow: 0 10px 30px rgba(15,23,42,.12);
+      --drawer:#ffffffee;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial;
+      color:var(--txt);
+      background:
+        radial-gradient(1200px 800px at 15% 0%, #0f172a 0%, #020617 40%, #020617 100%);
+      min-height:100vh;
+    }
+
+    .wrap{max-width:1450px;margin:24px auto;padding:0 16px}
+    .layout{
+      display:grid;
+      grid-template-columns:260px 1fr;
+      gap:10px;
+      align-items:flex-start;
+    }
+    @media (max-width:960px){
+      .layout{grid-template-columns:1fr}
+    }
+
+    .sidebar{position:sticky;top:16px;display:flex;flex-direction:column;gap:10px}
+
+    .card{background:var(--card);border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow)}
+    .stage{padding:16px}
+
+    .page-header{
+      grid-column:1/-1;
+      margin-bottom:12px;
+    }
+    .header-shell{
+      border-radius:18px;
+      background:linear-gradient(135deg,rgba(15,23,42,.96),rgba(15,23,42,.9));
+      border:1px solid rgba(148,163,184,.5);
+      box-shadow:0 18px 45px rgba(15,23,42,.8);
+    }
+
+    .header-main{
+      text-align:center;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      align-items:center;
+    }
+    .title{font-weight:900;font-size:26px;letter-spacing:.15px;margin:4px 0}
+    .subtitle{font-size:13px;color:var(--muted);max-width:720px}
+    .tagline{font-size:12px;color:var(--muted);opacity:.9;max-width:720px}
+
+    .pill{
+      display:inline-flex;align-items:center;gap:6px;border-radius:999px;
+      padding:4px 10px;font-size:11px;background:var(--chip);color:var(--muted);
+      border:1px solid rgba(148,163,184,.4)
+    }
+    .k-badge{font-weight:600;color:var(--brand)}
+
+    .header-controls{
+      margin-top:12px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      align-items:center;
+    }
+    .controls-row{
+      display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;
+    }
+    .controls-row label{
+      font-size:11px;color:var(--muted);
+      display:flex;flex-direction:column;gap:3px;
+      min-width:140px;
+    }
+    .controls-row input,
+    .controls-row select{
+      border-radius:10px;border:1px solid var(--border);
+      background:var(--chip);color:var(--txt);padding:6px 8px;font-size:12px;
+    }
+
+    .header-actions{
+      display:flex;gap:8px;justify-content:center;margin-top:4px;
+    }
+    button{
+      border-radius:12px;border:1px solid var(--border);
+      background:var(--brand);color:#0a0f20;font-weight:700;cursor:pointer;
+      padding:8px 12px;font-size:12px;
+    }
+    button.secondary{background:transparent;color:var(--txt);border:1px solid var(--border)}
+    button.danger{
+      background:#e53935;
+      color:#fff;
+    }
+    button:disabled{opacity:.5;cursor:default}
+
+    .search-row{
+      display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;margin-top:4px;
+    }
+    .search-row input{
+      min-width:220px;
+      border-radius:10px;border:1px solid var(--border);
+      background:var(--chip);color:var(--txt);padding:6px 8px;font-size:12px;
+    }
+    .search-note{font-size:11px;color:var(--muted);margin-top:4px;text-align:center}
+
+    .rand-row{
+      display:flex;gap:6px;align-items:center;justify-content:center;
+      font-size:11px;color:var(--muted);margin-top:8px;
+    }
+    .rand-row button{padding:4px 8px;font-size:11px}
+
+    .header-bottom{
+      border-top:1px solid rgba(148,163,184,.35);
+      margin-top:10px;
+      padding-top:10px;
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;
+    }
+    .tabs-strip{
+      flex:1 1 auto;
+      display:flex;flex-wrap:wrap;gap:6px;align-items:center;
+    }
+    .tabs-label{font-size:11px;color:var(--muted);margin-right:4px}
+    .tabs{display:flex;gap:6px;flex-wrap:wrap;}
+    .tab{
+      padding:5px 10px;font-size:11px;border-radius:999px;background:var(--chip);border:1px solid var(--border);
+      color:var(--muted);cursor:pointer
+    }
+    .tab.active{background:var(--brand);color:#020617;border-color:transparent}
+    .header-meta{
+      font-size:10px;color:var(--muted);opacity:.9;
+      text-align:right;
+    }
+    @media (max-width:720px){
+      .header-meta{text-align:left}
+    }
+
+    .sec-main{margin-top:4px;display:flex;flex-direction:column;gap:10px}
+
+    .sec{padding:14px}
+    .sec + .sec{margin-top:10px}
+
+    .sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+    .sec-title{font-size:15px;font-weight:600}
+    .sec-actions{display:flex;gap:6px;align-items:center}
+    .badge{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--muted)}
+    .sec-stats{display:flex;flex-wrap:wrap;gap:6px;font-size:11px;color:var(--muted);margin-bottom:4px}
+    .sec-stats .pill{background:rgba(15,23,42,.6);border:1px solid var(--border)}
+
+    .grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(180px,1fr));
+      gap:10px;
+      margin-top:8px
+    }
+
+    .tile{padding:0;overflow:hidden;border-radius:16px;transition:.22s transform,.22s box-shadow;display:flex;flex-direction:column;position:relative}
+    .tile:hover{transform:translateY(-4px) scale(1.02);box-shadow:var(--shadow)}
+    .poster-wrap{position:relative;overflow:hidden}
+    .poster{height:210px;width:100%;display:block;object-fit:cover;transition:transform .25s ease-out,filter .25s ease-out}
+    .tile:hover .poster{transform:scale(1.06);filter:brightness(1.05)}
+    .poster-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,0));opacity:0;transition:opacity .25s ease-out;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px}
+    .tile:hover .poster-overlay{opacity:1}
+    .ov-title{font-weight:700;font-size:14px;color:#f9fafb;margin-top:4px}
+    .ov-meta{font-size:11px;color:#e5e7eb;opacity:.85}
+    .ov-score{font-weight:600}
+
+    .tile-body{display:flex;flex-direction:column;padding:14px;min-height:220px}
+    .meta-block{flex:1 1 auto}
+    .title-card{font-weight:700;margin:4px 0 6px}
+    .genres{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .why{color:#dfe6ff;font-size:12px;opacity:.9;margin-top:6px}
+
+    .mixbar{height:6px;width:100%;background:rgba(255,255,255,.08);border-radius:6px;overflow:hidden;
+      display:flex;margin-top:6px}
+    .mixbar span{height:100%}
+    .mix-cf{background:var(--cf)}
+    .mix-cb{background:var(--cb)}
+
+    .row.actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:13px}
+    .row.actions button{flex:1 1 auto;min-width:0}
+    .row.actions .link{background:transparent;border:none;color:var(--brand);padding:0 4px;text-align:left}
+    .row.actions .btn-sim{flex:0 0 auto}
+
+    .meta{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px}
+    .meta th,.meta td{border-bottom:1px solid rgba(255,255,255,.05);padding:4px 6px;text-align:left}
+    .meta th{font-weight:600;color:var(--muted)}
+    .meta tbody tr:hover{background:rgba(255,255,255,.03)}
+    .meta td:nth-child(1){font-size:11px;color:var(--muted)}
+    .meta td:nth-child(2){font-weight:600}
+    .meta td:nth-child(4),.meta td:nth-child(5),.meta td:nth-child(6){font-variant-numeric:tabular-nums}
+    .meta td:nth-child(7){color:var(--muted);max-width:260px}
+
+    .sec-caption{font-size:11px;color:var(--muted);margin-top:4px}
+
+    .lab-row{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+    .lab-row span:first-child{font-size:13px;color:var(--muted)}
+    .lab-row small{font-size:11px;color:var(--muted)}
+    .lab-row select,
+    .lab-row input[type="range"]{flex:1}
+
+    .chip-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+    .badge-mode{font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(56,189,248,.1);color:#7dd3fc;border:1px solid rgba(56,189,248,.5)}
+
+    .divider{margin:10px 0;height:1px;background:linear-gradient(to right,transparent,rgba(148,163,184,.5),transparent)}
+
+    .toast{
+      position:fixed;bottom:18px;right:18px;max-width:260px;
+      padding:10px 12px;border-radius:12px;font-size:12px;
+      background:#111827;color:#e5e7eb;border:1px solid rgba(148,163,184,.4);
+      box-shadow:0 18px 40px rgba(15,23,42,.8);opacity:0;pointer-events:none;
+      transform:translateY(10px);transition:.2s ease-out;
+      z-index:2000;
+    }
+    .toast.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+
+    .drawer{
+      position:fixed;inset:0;display:flex;justify-content:flex-end;
+      background:rgba(0,0,0,.4);backdrop-filter:blur(10px);
+      opacity:0;pointer-events:none;transition:.2s ease-out;
+      z-index:1500;
+    }
+    .drawer.open{opacity:1;pointer-events:auto}
+    .drawer-panel{
+      width:360px;max-width:100%;background:var(--drawer);
+      border-left:1px solid var(--border);padding:16px;
+      display:flex;flex-direction:column;gap:10px;
+      box-shadow:-10px 0 40px rgba(0,0,0,.6)
+    }
+    .drawer-header{display:flex;justify-content:space-between;align-items:center}
+    .drawer-title{font-weight:600}
+    .drawer-body{font-size:13px;color:var(--muted);line-height:1.5}
+    .drawer-badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+    .drawer-badges .pill{background:rgba(15,23,42,.6);border:1px solid var(--border)}
+    .drawer-footer{font-size:11px;color:var(--muted);margin-top:6px}
+
+    .badge-cf{background:rgba(249,115,22,.16);color:#fed7aa}
+    .badge-cb{background:rgba(34,197,94,.16);color:#bbf7d0}
+    .badge-pop{background:rgba(59,130,246,.12);color:#bfdbfe}
+    .badge-nov{background:rgba(56,189,248,.12);color:#7dd3fc}
+
+    .section.card{transition:.18s opacity, .18s transform}
+    .section.card.dimmed{opacity:.35;transform:scale(.99)}
+
+    @media (max-width:720px){
+      .header-main{align-items:flex-start;text-align:left}
+      .header-controls{align-items:flex-start}
+      .controls-row{justify-content:flex-start}
+      .search-row{justify-content:flex-start}
+      .header-actions{justify-content:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="page-header">
+      <div class="header-shell">
+        <div class="stage">
+          <div class="header-main">
+            <div class="pill">
+              <span class="k-badge">Hybrid LightGCN + Content</span>
+              <span>Offline · Poster-aware · MovieLens/IMDB</span>
+            </div>
+            <h1 class="title">AI-Powered Personalized Video Recommendation System</h1>
+            <div class="subtitle">
+              Select a <strong>user</strong>, tune <strong>α</strong> (CF vs content), and explore personalized movie lists with explanations, diversity, and novelty.
+            </div>
+            <div class="tagline">
+              All logic runs locally – LightGCN embeddings, content vectors, metadata, and posters are pre-packaged inside this project (no external APIs).
+            </div>
+          </div>
+
+          <div class="header-controls">
+            <!-- Main controls row -->
+            <div class="controls-row">
+              <label>
+                User ID (internal u)
+                <input id="userId" type="number" min="0" step="1" placeholder="e.g. 1" />
+              </label>
+              <label>
+                α (CF vs Content)
+                <select id="alpha">
+                  <option value="0.4">0.40 — More content-based</option>
+                  <option value="0.5">0.50</option>
+                  <option value="0.6">0.60</option>
+                  <option value="0.7" selected>0.70 — Strong CF</option>
+                </select>
+              </label>
+              <label>
+                K (recommendations)
+                <input id="k" type="number" min="5" max="30" value="10" />
+              </label>
+            </div>
+
+            <!-- Search row -->
+            <div class="search-row">
+              <input id="q" placeholder="Search movie by title or ID…" />
+              <button id="btnSearch" class="secondary">Search</button>
+            </div>
+
+            <!-- Actions row -->
+            <div class="header-actions">
+              <button id="btnRecommend">Recommend</button>
+              <button id="btnRefresh" class="secondary">Refresh</button>
+            </div>
+
+            <div class="search-note">
+              Tip: Use <code>Ctrl+T</code> to toggle light/dark theme · Search uses the same offline catalog as the model.
+            </div>
+
+            <div class="rand-row">
+              <span>Just exploring?</span>
+              <button id="btnRandomUser" class="secondary">Pick random user</button>
+              <span>Each tab keeps its own likes/skips and explain cache.</span>
+            </div>
+          </div>
+
+          <div class="header-bottom">
+            <div class="tabs-strip">
+              <span class="tabs-label">Users:</span>
+              <div class="tabs" id="userTabs"></div>
+            </div>
+            <div class="header-meta">
+              Recommendations and feedback are specific per user tab; changing α or personalization settings updates that profile only.
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar">
+        <div class="card sec">
+          <div class="stage">
+            <h3>Session Controls</h3>
+            <div class="lab-row">
+              <span>Save / Load</span>
+              <div style="display:flex;gap:6px">
+                <button id="btnSave" class="secondary">Save</button>
+                <button id="btnLoad" class="secondary">Load</button>
+              </div>
+            </div>
+            <div class="lab-row">
+              <span>Reset user</span>
+              <button id="btnResetUser" class="secondary">Reset this user</button>
+            </div>
+            <div class="lab-row">
+              <span>Reset all</span>
+              <button id="btnResetAll" class="danger">Reset ALL users</button>
+            </div>
+            <div id="labMsg" class="sec-caption">
+              Sessions are stored offline under <code>artifacts/sessions</code>.
+            </div>
+          </div>
+        </div>
+
+        <div class="card sec" id="lab">
+          <div class="stage">
+            <h3>Personalization Lab</h3>
+
+            <div class="lab-row">
+              <span>Mode preset</span>
+              <select id="modePreset">
+                <option value="custom" selected>Custom</option>
+                <option value="precise">Precise (stable)</option>
+                <option value="balanced">Balanced</option>
+                <option value="explore">Explorer</option>
+              </select>
+            </div>
+
+            <div class="lab-row">
+              <span>MMR λ (diversity)</span>
+              <div style="flex:1;display:flex;align-items:center;gap:6px">
+                <input id="mmr" type="range" min="0" max="0.5" step="0.05" value="0" style="flex:1">
+                <span id="mmrVal" class="pill">0.00</span>
+              </div>
+            </div>
+
+            <div class="lab-row">
+              <span>Novelty boost</span>
+              <div style="flex:1;display:flex;align-items:center;gap:8px;justify-content:flex-end">
+                <input type="checkbox" id="noveltyToggle">
+                <small>Prefer less popular / long-tail picks</small>
+              </div>
+            </div>
+
+            <div class="lab-row">
+              <span>Diversified list</span>
+              <div style="flex:1;display:flex;align-items:center;gap:8px;justify-content:flex-end">
+                <select id="divToggle" style="max-width:120px">
+                  <option value="1" selected>On (MMR)</option>
+                  <option value="0">Off</option>
+                </select>
+                <small>MMR re-ranking to avoid near-duplicates</small>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <div class="chip-row">
+              <span class="badge-mode">Precise</span>
+              <span style="font-size:11px;color:var(--muted)">= stronger CF, λ≈0.0, novelty off</span>
+            </div>
+            <div class="chip-row">
+              <span class="badge-mode">Balanced</span>
+              <span style="font-size:11px;color:var(--muted)">= blend of CF + content, mild λ</span>
+            </div>
+            <div class="chip-row">
+              <span class="badge-mode">Explorer</span>
+              <span style="font-size:11px;color:var(--muted)">= more diversity (λ↑) + novelty on</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <section>
+        <div class="sec-main" id="secContainer">
+          <!-- dynamic recommendation / similar / search sections -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Drawer for "Why this recommendation?" -->
+  <div class="drawer" id="whyDrawer">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-title" id="whyTitle">Why this movie?</div>
+          <div class="drawer-badges" id="whyBadges"></div>
+        </div>
+        <button id="whyClose" class="secondary">Close</button>
+      </div>
+      <div class="drawer-body" id="whyBody">
+      </div>
+      <div class="drawer-footer">
+        Explanation is computed offline using your likes/skips, LightGCN embeddings, and content similarities.
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_BASE = "";
+    const POSTER_BASE = "posters";
+
+    const $ = (sel)=>document.querySelector(sel);
+
+    function ABS(path){
+      if(!path.startsWith("/")) path = "/" + path;
+      return path;
+    }
+
+    function normUserId(v){
+      if (v == null) return null;
+      const n = parseInt(String(v).trim(), 10);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+
+    function showToast(msg){
+      const el = $('#toast');
+      if(!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(()=>el.classList.remove('show'), 2600);
+    }
+
+    const WHY_CACHE = new Map();
+    const reqToken = { current: 0 };
+    let activeUserId = null;
+    const tabs = new Map();
+    const sections = new Map();
+
+    function mixbarHTML(cf, cb){
+      const cfn = Math.max(0, Math.min(1, cf || 0));
+      const cbn = Math.max(0, Math.min(1, cb || 0));
+      const sum = cfn + cbn || 1;
+      const cfPct = (cfn / sum) * 100;
+      const cbPct = 100 - cfPct;
+      return `
+        <div class="mixbar" title="CF vs Content blend">
+          <span class="mix-cf" style="width:${cfPct.toFixed(1)}%"></span>
+          <span class="mix-cb" style="width:${cbPct.toFixed(1)}%"></span>
+        </div>`;
+    }
+
+    function posterDataURL(title, genres, id){
+      const cleanTitle = (title || "Untitled").slice(0,40);
+      const tag = (genres || "Movie").split(/[|/]/)[0].trim().slice(0,14) || "Movie";
+      const svg = `
+        <svg xmlns='http://www.w3.org/2000/svg' width='400' height='600'>
+          <defs>
+            <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+              <stop offset='0%' stop-color='#0f172a'/>
+              <stop offset='40%' stop-color='#1e293b'/>
+              <stop offset='100%' stop-color='#0b1120'/>
+            </linearGradient>
+          </defs>
+          <rect width='100%' height='100%' fill='url(#g)'/>
+          <text x='20' y='80' fill='#38bdf8' font-size='28' font-family='system-ui, sans-serif' font-weight='700'>
+            ${cleanTitle.replace(/&/g,'&amp;')}
+          </text>
+          <text x='20' y='120' fill='#9ca3af' font-size='16' font-family='system-ui, sans-serif'>
+            ${tag.replace(/&/g,'&amp;')}
+          </text>
+          <text x='20' y='570' fill='#4b5563' font-size='12' font-family='system-ui, sans-serif'>
+            #${id ?? 'N/A'}
+          </text>
+        </svg>`;
+      return 'data:image/svg+xml,' + encodeURIComponent(svg);
+    }
+
+    function cardHTML(x){
+      const fallback = posterDataURL(x.title, x.genres, x.movieId || x.item_index);
+
+      let posterSrc = fallback;
+      if (x.poster) {
+        const clean = String(x.poster).replace(/^[/\\]+/, "");
+        posterSrc = ABS(`${POSTER_BASE}/${clean}`);
+      } else if (x.movieId && x.movieId > 0) {
+        posterSrc = ABS(`${POSTER_BASE}/${x.movieId}.jpg`);
+      }
+
+      const g = x.genres ? `<div class="genres">${x.genres}</div>` : '';
+      const whyText = (x.why || '').replace(/because you liked user\s*\d+/ig, 'Recommended for you');
+      const why = whyText ? `<div class="why">${whyText}</div>` : '';
+      const mix = (x.cf!=null && x.cb!=null) ? mixbarHTML(x.cf, x.cb) : '';
+      const ovGenres = x.genres ? `<div class="ov-meta">${x.genres}</div>` : '';
+      const ovScore = (typeof x.score === "number")
+        ? `<div class="ov-meta ov-score">Score ${(x.score || 0).toFixed(3)}</div>`
+        : '';
+
+      return `
+        <div class="tile card">
+          <div class="poster-wrap">
+            <img
+              class="poster"
+              src="${posterSrc}"
+              alt="${x.title || 'Poster'}"
+              onerror="this.onerror=null; this.src='${fallback}'"
+            >
+            <div class="poster-overlay">
+              ${ovGenres}
+              ${ovScore}
+              <div class="ov-title">${x.title || 'Untitled'}</div>
+            </div>
+          </div>
+          <div class="tile-body">
+            <div class="meta-block">
+              <div class="title-card">${x.title || 'Untitled'}</div>
+              ${g}
+              ${mix}
+              ${why}
+            </div>
+            <div class="row actions">
+              <button data-like="${x.item_index}" class="btn-like">👍 Like</button>
+              <button data-skip="${x.item_index}" class="btn-skip secondary">Skip</button>
+              <button data-watch="${x.item_index}" class="btn-watch secondary">☆ Watch</button>
+              <button data-why="${x.item_index}" class="link btn-why">Why?</button>
+              <button data-sim="${x.item_index}" class="btn-sim secondary">Show similar</button>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function tableHTML(rows){
+      const cells = rows.map(r=>`
+        <tr>
+          <td>${r.movieId ?? r.item_index}</td>
+          <td>${r.title || ''}</td>
+          <td>${(r.genres || '').replace(/\|/g,' / ')}</td>
+          <td>${(r.score ?? 0).toFixed(3)}</td>
+          <td>${r.cf!=null ? (+r.cf).toFixed(3) : ''}</td>
+          <td>${r.cb!=null ? (+r.cb).toFixed(3) : ''}</td>
+          <td>${(r.why||'').replace(/because you liked user\s*\d+/ig,'Recommended for you')}</td>
+        </tr>`).join('');
+      return `
+        <table class="meta">
+          <thead>
+            <tr><th>movieId</th><th>Title</th><th>Genres</th><th>Score</th><th>CF</th><th>CB</th><th>Reason</th></tr>
+          </thead>
+          <tbody>${cells}</tbody>
+        </table>`;
+    }
+
+    function ensureSection(key, title, owner){
+      if (sections.has(key)) {
+        const s = sections.get(key);
+        s.titleEl.textContent = title;
+        s.owner = owner;
+        s.wrap.dataset.owner = owner ?? '';
+        return s;
+      }
+      const wrap = document.createElement('section');
+      wrap.className = 'section card';
+      wrap.dataset.owner = owner ?? '';
+      wrap.innerHTML = `
+        <div class="sec">
+          <div class="sec-head">
+            <h3 class="sec-title"></h3>
+            <div class="sec-actions">
+              <span class="badge">Offline</span>
+              <button class="secondary btn-toggle" data-sec="${key}">Toggle table</button>
+            </div>
+          </div>
+          <div class="sec-stats" id="stats-${key}"></div>
+          <div class="grid" id="grid-${key}"></div>
+          <div class="sec-caption" id="cap-${key}"></div>
+          <div class="sec-table" id="table-${key}" style="display:none"></div>
+        </div>`;
+      const sec = {
+        wrap,
+        titleEl: wrap.querySelector('.sec-title'),
+        gridEl: wrap.querySelector('.grid'),
+        tableEl: wrap.querySelector('.sec-table'),
+        statsEl: wrap.querySelector(`#stats-${key}`),
+        captionEl: wrap.querySelector(`#cap-${key}`),
+        lastRows: [],
+        owner,
+        simM: null,
+        baseRows: []
+      };
+      sec.titleEl.textContent = title;
+      sections.set(key, sec);
+      $('#secContainer').appendChild(wrap);
+      return sec;
+    }
+
+    function showOnlyOwner(owner){
+      sections.forEach((sec)=>{
+        if (owner == null || sec.owner == null || sec.owner === owner) {
+          sec.wrap.classList.remove('dimmed');
+        } else {
+          sec.wrap.classList.add('dimmed');
+        }
+      });
+    }
+
+    function renderRowsIntoSection(sec, rows){
+      sec.lastRows = rows;
+      sec.gridEl.innerHTML = rows.map(cardHTML).join('');
+      sec.tableEl.innerHTML = tableHTML(rows);
+    }
+
+    function safeJson(resp){
+      return resp.json().then(
+        (j)=>({ok: resp.ok, json:j}),
+        ()=>({ok:false, json:null})
+      );
+    }
+
+    function rerankSectionMMR(key, lambda){
+      const sec = sections.get(key);
+      if (!sec || !sec.baseRows || sec.baseRows.length === 0) return;
+      if (lambda <= 0){
+        renderRowsIntoSection(sec, sec.baseRows);
+        return;
+      }
+
+      const rows = sec.baseRows;
+      const n = rows.length;
+
+      if (!sec.simM){
+        const sims = Array.from({length:n},()=>Array(n).fill(0));
+        const byGenre = (g)=> (g||'').split(/[|/]/).filter(Boolean);
+        for(let i=0;i<n;i++){
+          sims[i][i] = 1;
+          const gi = new Set(byGenre(rows[i].genres));
+          for(let j=i+1;j<n;j++){
+            const gj = new Set(byGenre(rows[j].genres));
+            let inter = 0;
+            gj.forEach(x=>{if(gi.has(x)) inter++;});
+            const uni = new Set([...gi,...gj]).size || 1;
+            const s = inter/uni;
+            sims[i][j] = sims[j][i] = s;
+          }
+        }
+        sec.simM = sims;
+      }
+      const sims = sec.simM;
+
+      const baseScores = rows.map(r=> (typeof r.score==="number" ? r.score : 0));
+      const maxBase = Math.max(...baseScores, 1e-6);
+      const normScores = baseScores.map(s=> s/maxBase);
+
+      const chosen = [];
+      const remaining = new Set(rows.map((_,i)=>i));
+      while(remaining.size && chosen.length < rows.length){
+        let bestIdx = null;
+        let bestScore = -Infinity;
+        for(const i of remaining){
+          let maxSim=0;
+          for(const c of chosen){
+            maxSim = Math.max(maxSim, sims[i][c]);
+          }
+          const mmrScore = (1-lambda)*normScores[i] - lambda*maxSim;
+          if(mmrScore > bestScore){
+            bestScore = mmrScore;
+            bestIdx = i;
+          }
+        }
+        if(bestIdx==null) break;
+        remaining.delete(bestIdx);
+        chosen.push(bestIdx);
+      }
+      const reranked = chosen.map(i=>rows[i]);
+      renderRowsIntoSection(sec, reranked);
+    }
+
+    function ensureTab(userId){
+      userId = normUserId(userId);
+      if (userId == null) return null;
+      if (tabs.has(userId)) return tabs.get(userId);
+
+      const t = document.createElement('button');
+      t.className = 'tab';
+      t.textContent = `User ${userId}`;
+      t.dataset.uid = String(userId);
+      t.addEventListener('click', async ()=>{
+        activeUserId = userId;
+        tabs.forEach(btn=>btn.classList.toggle('active', btn===t));
+        showOnlyOwner(userId);
+        const alphaSel = $('#alpha');
+        const a = parseFloat(alphaSel.value || '0.7');
+        await recommendForUser(userId, a);
+      });
+      tabs.set(userId, t);
+      $('#userTabs').appendChild(t);
+      return t;
+    }
+
+    function activateTab(userId){
+      userId = normUserId(userId);
+      if (userId == null) return;
+      const t = ensureTab(userId);
+      if (!t) return;
+      activeUserId = userId;
+      tabs.forEach(btn=>btn.classList.toggle('active', btn===t));
+      showOnlyOwner(userId);
+    }
+
+    function explainBadges(expl){
+      const badges = [];
+      if (expl.cf != null){
+        badges.push(`<span class="pill badge-cf">CF: ${expl.cf.toFixed(3)}</span>`);
+      }
+      if (expl.cb != null){
+        badges.push(`<span class="pill badge-cb">Content: ${expl.cb.toFixed(3)}</span>`);
+      }
+      if (expl.pop_percentile != null){
+        const pp = expl.pop_percentile;
+        const label = pp >= 80 ? "Very popular" : pp >= 60 ? "Popular" : pp >= 40 ? "Mid popularity" : "Niche";
+        badges.push(`<span class="pill badge-pop">Popularity: ${pp.toFixed(1)} (${label})</span>`);
+      }
+      if (expl.why){
+        badges.push(`<span class="pill badge-nov">${expl.why}</span>`);
+      }
+      return badges.join("");
+    }
+
+    function openWhyDrawer(expl){
+      const d = $('#whyDrawer');
+      $('#whyTitle').textContent = expl.title || "Why this movie?";
+      $('#whyBadges').innerHTML = explainBadges(expl);
+
+      const parts = [];
+
+      if (expl.why){
+        parts.push(expl.why);
+      }
+
+      const likes = expl.similar_from_likes || expl.similar_likes || [];
+      if (Array.isArray(likes) && likes.length){
+        const titles = likes.slice(0,3).map(x=>x.title).filter(Boolean);
+        if (titles.length){
+          parts.push(`It is similar to movies you have liked such as <strong>${titles.join(" · ")}</strong>.`);
+        }
+      }
+
+      let gText = "";
+      if (Array.isArray(expl.genres)) gText = expl.genres.join(" / ");
+      else if (typeof expl.genres === "string" && expl.genres.trim()) gText = expl.genres;
+      if (gText){
+        parts.push(`It matches your preferred genres: <strong>${gText}</strong>.`);
+      }
+
+      if (expl.pop_percentile != null){
+        const pp = expl.pop_percentile;
+        if (pp >= 75) parts.push(`This is a relatively <strong>popular</strong> title in the catalog.`);
+        else if (pp <= 35) parts.push(`This is a more <strong>niche</strong> title, good for discovery.`);
+      }
+
+      if (!parts.length){
+        parts.push("Model explanation is limited for this item, but it still scored highly for your profile.");
+      }
+
+      $('#whyBody').innerHTML = parts.join("<br><br>");
+      d.classList.add('open');
+    }
+
+    function closeWhyDrawer(){ $('#whyDrawer').classList.remove('open'); }
+
+    async function fetchExplain(userId, itemIndex, alpha){
+      const key = `${userId}:${itemIndex}:${alpha.toFixed(2)}`;
+      if (WHY_CACHE.has(key)) return WHY_CACHE.get(key);
+      const url = ABS(`/explain?user_id=${userId}&item_index=${itemIndex}&alpha=${alpha}`);
+      try{
+        const r = await fetch(url, {cache:"no-store"});
+        const p = await safeJson(r);
+        if (!p.ok || !p.json){
+          return null;
+        }
+        WHY_CACHE.set(key, p.json);
+        return p.json;
+      }catch{
+        return null;
+      }
+    }
+
+    async function recommendForUser(u, a){
+      const token = ++reqToken.current;
+      const novelty = $('#noveltyToggle').checked ? 1 : 0;
+      const div = $('#divToggle').value === "1";
+      const kVal = parseInt($('#k').value || '10', 10) || 10;
+
+      const key = `main-u${u}`;
+      const sec = ensureSection(key, `Top-${kVal} for user ${u} (α = ${a.toFixed(2)}${novelty? ", novelty":""})`, u);
+      sec.gridEl.innerHTML = 'Loading…';
+      sec.tableEl.style.display = 'none';
+      showOnlyOwner(u);
+
+      let r, parsed;
+      try{
+        r = await fetch(ABS(`${API_BASE}/recommendations?user_id=${u}&k=${kVal}&alpha=${a}&diversified=${div ? 1 : 0}&novelty=${novelty}&with_sim=1&_=${Date.now()}`), {cache:"no-store"});
+        parsed = await safeJson(r);
+      }catch(e){
+        if (reqToken.current !== token) return;
+        sec.gridEl.innerHTML = 'Failed to load.';
+        return;
+      }
+      if (reqToken.current !== token) return;
+
+      if (!parsed.ok || !parsed.json){
+        sec.gridEl.innerHTML = 'Error fetching recommendations.';
+        return;
+      }
+      const j = parsed.json;
+      const rows = (j.results || []).slice(0, kVal);
+      sec.baseRows = rows.slice();
+      renderRowsIntoSection(sec, rows);
+
+      const stats = [];
+      if (j.meta){
+        if (j.meta.alpha != null){
+          stats.push(`<span class="pill">α: ${j.meta.alpha.toFixed(2)}</span>`);
+        }
+        if (j.meta.diversified){
+          stats.push(`<span class="pill">MMR diversified</span>`);
+        }
+        if (j.meta.novelty){
+          stats.push(`<span class="pill">Novelty on</span>`);
+        }
+        if (j.meta.user_id != null){
+          stats.push(`<span class="pill">User: ${j.meta.user_id}</span>`);
+        }
+      }
+      sec.statsEl.innerHTML = stats.join(" ");
+
+      const cf_any = rows.some(r=>r.cf!=null);
+      const cb_any = rows.some(r=>r.cb!=null);
+      if (cf_any || cb_any){
+        sec.captionEl.textContent = "Score is a hybrid of LightGCN CF signals and content similarity; CF/CB bars show the relative contribution.";
+      } else {
+        sec.captionEl.textContent = "Initial scores are model outputs; CF/CB bars are not displayed when not available.";
+      }
+
+      const lambda = parseFloat($('#mmr').value || '0');
+      if (lambda > 0 && $('#divToggle').value === "1") rerankSectionMMR(key, lambda);
+    }
+
+    async function recommend(){
+      const typed = normUserId($('#userId').value);
+      const u = (typed != null) ? typed : activeUserId;
+      const a = parseFloat($('#alpha').value || '0.7');
+      if (u == null) { alert('Enter a numeric internal user ID (column u).'); return; }
+
+      ensureTab(u);
+      activateTab(u);
+      await recommendForUser(u, a);
+    }
+
+    async function refresh(){
+      const typed = normUserId($('#userId').value);
+      const u = (typed != null) ? typed : activeUserId;
+      const a = parseFloat($('#alpha').value || '0.7');
+      if (u == null) { alert('Enter a user id first.'); return; }
+
+      const btn = $('#btnRefresh');
+      const prev = btn.textContent;
+      btn.textContent = 'Refreshing…';
+      btn.disabled = true;
+
+      try{
+        await recommendForUser(u, a);
+        showToast(`Refreshed for User ${u} (α=${a.toFixed(2)})`);
+      } finally {
+        btn.textContent = prev;
+        btn.disabled = false;
+      }
+    }
+
+    async function search(){
+      const q = ($('#q').value || '').trim();
+      if(!q) return;
+      const key = `search-${Date.now()}`;
+      const sec = ensureSection(key, `Search: ${q}`, null);
+      sec.gridEl.innerHTML = 'Searching…';
+      sec.tableEl.style.display = 'none';
+      showOnlyOwner(null);
+
+      let r, parsed;
+      try{
+        r = await fetch(ABS(`/search?q=${encodeURIComponent(q)}&_=${Date.now()}`), {cache:'no-store'});
+        parsed = await safeJson(r);
+      }catch(e){
+        sec.gridEl.innerHTML = 'Failed to search.';
+        return;
+      }
+      if (!parsed.ok || !parsed.json){
+        sec.gridEl.innerHTML = 'Error fetching search results.';
+        return;
+      }
+      const j = parsed.json;
+      const kVal = parseInt($('#k').value || '10', 10) || 10;
+      const rows = (j.results || []).slice(0, kVal);
+      sec.baseRows = rows.slice();
+      renderRowsIntoSection(sec, rows);
+
+      const lambda = parseFloat($('#mmr').value || '0');
+      if (lambda > 0) rerankSectionMMR(key, lambda);
+    }
+
+    async function interact(e){
+      const like = e.target.getAttribute('data-like');
+      const skip = e.target.getAttribute('data-skip');
+      if (!like && !skip) return;
+
+      const u = (activeUserId != null) ? activeUserId : normUserId($('#userId').value);
+      if (u == null) { showToast('Pick a user first'); return; }
+
+      const payload = (idx, action)=>({user_id:u, item_index:+idx, action});
+      const tile = e.target.closest('.tile');
+      try{
+        if(like){
+          if (tile) tile.style.outline='2px solid #66e28a';
+          await fetch(ABS(`/interact`), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload(like,'like'))});
+        }
+        if(skip){
+          if (tile) tile.style.opacity=0.6;
+          await fetch(ABS(`/interact`), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload(skip,'skip'))});
+        }
+      }catch{}
+    }
+
+    async function toggleWatchlist(e){
+      const idx = e.target.getAttribute('data-watch');
+      if (!idx) return;
+
+      const u = (activeUserId != null) ? activeUserId : normUserId($('#userId').value);
+      if (u == null) { showToast('Pick a user first'); return; }
+
+      const btn = e.target;
+      const tile = btn.closest('.tile');
+      const key = `watchlist_user_${u}`;
+
+      let stored = [];
+      try{
+        stored = JSON.parse(localStorage.getItem(key) || "[]");
+        if (!Array.isArray(stored)) stored = [];
+      }catch{
+        stored = [];
+      }
+
+      const set = new Set(stored.map(x => +x));
+      const idNum = +idx;
+      if (set.has(idNum)){
+        set.delete(idNum);
+      } else {
+        set.add(idNum);
+      }
+      const active = set.has(idNum);
+      localStorage.setItem(key, JSON.stringify(Array.from(set)));
+
+      if (active){
+        btn.classList.add('active');
+        btn.textContent = '★ Saved';
+        if (tile) tile.style.outline = '2px solid var(--brand)';
+      } else {
+        btn.classList.remove('active');
+        btn.textContent = '☆ Watch';
+        if (tile) tile.style.outline = '';
+      }
+    }
+
+    async function saveSession(){
+      const typed = normUserId($('#userId').value);
+      const u = (typed != null) ? typed : activeUserId;
+      if (u == null) { showToast('Pick a user first'); return; }
+
+      const btn = $('#btnSave');
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Saving…';
+
+      try{
+        const r = await fetch(ABS(`/session/save?user_id=${u}`), {cache:'no-store'});
+        const p = await safeJson(r);
+        if (!p.ok || !p.json || !p.json.ok){
+          showToast('Failed to save session');
+          return;
+        }
+        const j = p.json;
+        const likes = j.counts?.likes ?? j.likes ?? 0;
+        const skips = j.counts?.skips ?? j.skips ?? 0;
+        $('#labMsg').textContent = `Saved session for user ${u} (likes: ${likes}, skips: ${skips}).`;
+        showToast(`Session saved for user ${u}`);
+      }catch{
+        showToast('Error while saving session');
+      }finally{
+        btn.textContent = prev;
+        btn.disabled = false;
+      }
+    }
+
+    async function loadSession(){
+      const typed = normUserId($('#userId').value);
+      const u = (typed != null) ? typed : activeUserId;
+      if (u == null) { showToast('Pick a user first'); return; }
+
+      const btn = $('#btnLoad');
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Loading…';
+
+      try{
+        const r = await fetch(ABS(`/session/load?user_id=${u}`), {cache:'no-store'});
+        const p = await safeJson(r);
+        if (!p.ok || !p.json || !p.json.ok){
+          showToast('Failed to load session');
+          return;
+        }
+        const j = p.json;
+        $('#labMsg').textContent =
+          `Loaded session for user ${u} (likes: ${j.likes ?? 0}, skips: ${j.skips ?? 0}).`;
+        showToast(`Session loaded for user ${u}`);
+        await recommend();
+      }catch{
+        showToast('Error while loading session');
+      }finally{
+        btn.textContent = prev;
+        btn.disabled = false;
+      }
+    }
+
+    async function resetUserSession(){
+      const typed = normUserId($('#userId').value);
+      const u = (typed != null) ? typed : activeUserId;
+      if (u == null) { showToast('Pick a user first'); return; }
+
+      if (!confirm(`Reset likes/skips and explain cache for user ${u}?`)) return;
+
+      const btn = $('#btnResetUser');
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Resetting…';
+
+      try{
+        const r = await fetch(ABS(`/session/clear?user_id=${u}`), {
+          method:'POST',
+          headers:{'Content-Type':'application/json'}
+        });
+        const p = await safeJson(r);
+        if (!p.ok || !p.json || !p.json.ok){
+          showToast('Failed to reset user session');
+          return;
+        }
+        $('#labMsg').textContent = `Cleared feedback for user ${u}.`;
+        showToast(`Session cleared for user ${u}`);
+        WHY_CACHE.clear();
+        await recommend();
+      }catch{
+        showToast('Error while resetting user session');
+      }finally{
+        btn.textContent = prev;
+        btn.disabled = false;
+      }
+    }
+
+    async function resetAllSessions(){
+      if (!confirm('Reset ALL sessions for ALL users?')) return;
+
+      const btn = $('#btnResetAll');
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Resetting…';
+
+      try{
+        const r = await fetch(ABS(`/session/clear_all`), {
+          method:'POST',
+          headers:{'Content-Type':'application/json'}
+        });
+        const p = await safeJson(r);
+        if (!p.ok || !p.json || !p.json.ok){
+          showToast('Failed to reset all sessions');
+          return;
+        }
+        $('#labMsg').textContent = 'All user sessions have been cleared.';
+        showToast('All sessions cleared');
+        WHY_CACHE.clear();
+        sections.clear();
+        $('#secContainer').innerHTML = '';
+        tabs.clear();
+        $('#userTabs').innerHTML = '';
+        activeUserId = null;
+      }catch{
+        showToast('Error while resetting all sessions');
+      }finally{
+        btn.textContent = prev;
+        btn.disabled = false;
+      }
+    }
+
+    function applyModePreset(mode){
+      const alphaSel = $('#alpha');
+      const mmr = $('#mmr');
+      const nov = $('#noveltyToggle');
+      if (!alphaSel || !mmr || !nov) return;
+
+      if (mode === 'precise'){
+        alphaSel.value = '0.7';
+        mmr.value = '0.0';
+        nov.checked = false;
+      } else if (mode === 'balanced'){
+        alphaSel.value = '0.6';
+        mmr.value = '0.15';
+        nov.checked = false;
+      } else if (mode === 'explore'){
+        alphaSel.value = '0.5';
+        mmr.value = '0.3';
+        nov.checked = true;
+      } else {
+        return;
+      }
+      $('#mmrVal').textContent = parseFloat(mmr.value || '0').toFixed(2);
+    }
+
+    const modeEl = $('#modePreset');
+    if (modeEl){
+      modeEl.addEventListener('change', async (e)=>{
+        const v = e.target.value;
+        if (v === 'custom') return;
+        applyModePreset(v);
+        if (activeUserId != null){
+          await recommend();
+          showToast(`Applied ${v} mode for user ${activeUserId}`);
+        }
+      });
+    }
+
+    $('#mmr').addEventListener('input', (e)=>{
+      const v = parseFloat(e.target.value || '0');
+      $('#mmrVal').textContent = v.toFixed(2);
+      if (activeUserId != null){
+        const key = `main-u${activeUserId}`;
+        rerankSectionMMR(key, v);
+      }
+    });
+
+    document.getElementById('btnRecommend').addEventListener('click', recommend);
+    document.getElementById('btnRefresh').addEventListener('click', refresh);
+    document.getElementById('btnSearch').addEventListener('click', search);
+    document.getElementById('btnSave').addEventListener('click', saveSession);
+    document.getElementById('btnLoad').addEventListener('click', loadSession);
+    document.getElementById('btnResetUser').addEventListener('click', resetUserSession);
+    document.getElementById('btnResetAll').addEventListener('click', resetAllSessions);
+
+    document.getElementById('btnRandomUser').addEventListener('click', ()=>{
+      const maxUsers = 161578;
+      const u = Math.floor(Math.random()*maxUsers);
+      $('#userId').value = String(u);
+      showToast(`Random user picked: ${u}`);
+    });
+
+    document.addEventListener('click', async (e)=>{
+      if(e.target.matches('.btn-like') || e.target.matches('.btn-skip')) { await interact(e); }
+      if(e.target.matches('.btn-watch')) { await toggleWatchlist(e); }
+      if(e.target.matches('.btn-toggle')){
+        const key = e.target.getAttribute('data-sec');
+        const sec = sections.get(key);
+        if(!sec) return;
+        if (sec.tableEl.style.display === 'none'){
+          sec.tableEl.innerHTML = tableHTML(sec.lastRows || []);
+          sec.tableEl.style.display = 'block';
+        } else {
+          sec.tableEl.style.display = 'none';
+        }
+      }
+      if(e.target.matches('.btn-sim')){
+        const idx = e.target.getAttribute('data-sim');
+        if(!idx) return;
+        const u = (activeUserId != null) ? activeUserId : normUserId($('#userId').value);
+        if (u == null) { showToast('Pick a user first'); return; }
+        const alpha = parseFloat($('#alpha').value || '0.7');
+        const novelty = $('#noveltyToggle').checked ? 1 : 0;
+        const kVal = parseInt($('#k').value || '10', 10) || 10;
+        const key = `sim-u${u}-i${idx}-${Date.now()}`;
+
+        const sec = ensureSection(key, `Similar to this title (user ${u})`, u);
+        sec.gridEl.innerHTML = 'Loading similar…';
+        sec.tableEl.style.display = 'none';
+        showOnlyOwner(u);
+
+        let r, parsed;
+        try{
+          r = await fetch(ABS(`/similar?user_id=${u}&item_index=${idx}&alpha=${alpha}&k=${kVal}&novelty=${novelty}&_=${Date.now()}`), {cache:'no-store'});
+          parsed = await safeJson(r);
+        }catch(e){
+          sec.gridEl.innerHTML = 'Failed to load similar items.';
+          return;
+        }
+        if (!parsed.ok || !parsed.json){
+          sec.gridEl.innerHTML = 'Error fetching similar items.';
+          return;
+        }
+        const j = parsed.json;
+        const rows = (j.results || []).slice(0, kVal);
+        sec.baseRows = rows.slice();
+        renderRowsIntoSection(sec, rows);
+
+        const lambdaNow = parseFloat($('#mmr').value || '0');
+        if (lambdaNow > 0) rerankSectionMMR(key, lambdaNow);
+      }
+      if(e.target.matches('.btn-why')){
+        const idx = e.target.getAttribute('data-why');
+        if(!idx) return;
+        const u = (activeUserId != null) ? activeUserId : normUserId($('#userId').value);
+        if (u == null) { showToast('Pick a user first'); return; }
+        const alpha = parseFloat($('#alpha').value || '0.7');
+        const itemIndex = parseInt(idx,10);
+        fetchExplain(u, itemIndex, alpha).then(expl=>{
+          if (expl) openWhyDrawer(expl);
+          else showToast('No explanation available for this item.');
+        });
+      }
+    });
+
+    $('#whyClose').addEventListener('click', closeWhyDrawer);
+    $('#whyDrawer').addEventListener('click', (e)=>{
+      if (e.target === $('#whyDrawer')) closeWhyDrawer();
+    });
+
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') document.documentElement.setAttribute('data-theme','light');
+
+    window.addEventListener('keydown',(e)=>{
+      if (e.key === 't' && (e.ctrlKey || e.metaKey)){
+        e.preventDefault();
+        const cur = document.documentElement.getAttribute('data-theme');
+        const next = cur === 'light' ? 'dark' : 'light';
+        if (next === 'dark') document.documentElement.removeAttribute('data-theme');
+        else document.documentElement.setAttribute('data-theme','light');
+        localStorage.setItem('theme', next);
+        showToast(`Theme switched to ${next} mode`);
+      }
+    });
+  </script>
+</body>
+</html>
