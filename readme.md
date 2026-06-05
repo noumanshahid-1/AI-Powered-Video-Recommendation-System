@@ -202,7 +202,7 @@ Use `RECSYS_AUTO_OPEN=0` if you do not want the browser to open automatically on
 ### 1. Clone the Repository
 
 ```powershell
-git clone https://github.com/your-username/new_version_ai-recsys.git
+git clone https://github.com/noumanshahid-1/new_version_ai-recsys.git
 cd new_version_ai-recsys
 ```
 ---
